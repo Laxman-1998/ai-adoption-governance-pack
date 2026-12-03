@@ -1,0 +1,31 @@
+// Not opened in Power BI Desktop (no licence here). Written from the KPI definitions in src/adoption/kpis.py.
+// Assumed model: Sessions (one row per ticket) with columns Group, Outcome, AgentMinutes, Csat, Reopened, QaFlag, Week.
+
+Deflection Rate =
+DIVIDE(
+    CALCULATE(COUNTROWS(Sessions), Sessions[Group] = "copilot", Sessions[Outcome] = "deflected"),
+    CALCULATE(COUNTROWS(Sessions), Sessions[Group] = "copilot")
+)
+
+Agent Min per Ticket Control =
+CALCULATE(AVERAGE(Sessions[AgentMinutes]), Sessions[Group] = "control")
+
+Agent Min per Ticket Copilot =
+CALCULATE(AVERAGE(Sessions[AgentMinutes]), Sessions[Group] = "copilot")
+
+Agent Minutes Saved % = 1 - DIVIDE([Agent Min per Ticket Copilot], [Agent Min per Ticket Control])
+
+Csat Copilot = CALCULATE(AVERAGE(Sessions[Csat]), Sessions[Group] = "copilot")   // blanks are ignored by AVERAGE
+Csat Control = CALCULATE(AVERAGE(Sessions[Csat]), Sessions[Group] = "control")
+
+Takeover Rate =
+DIVIDE(
+    CALCULATE(SUM(Sessions[Reopened]), Sessions[Outcome] = "deflected"),
+    CALCULATE(COUNTROWS(Sessions), Sessions[Outcome] = "deflected")
+)
+
+QA Flag Rate =
+DIVIDE(
+    CALCULATE(SUM(Sessions[QaFlag]), Sessions[Group] = "copilot"),
+    CALCULATE(COUNTROWS(Sessions), Sessions[Group] = "copilot")
+)
